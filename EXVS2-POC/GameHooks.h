@@ -1,4 +1,5 @@
 ﻿#pragma once
-#include "Version.h"
 
-void InitializeHooks(GameVersion game_version);
+#include <filesystem>
+
+void InitializeHooks(std::filesystem::path&& basePath);
