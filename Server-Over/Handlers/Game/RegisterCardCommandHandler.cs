@@ -34,6 +34,10 @@ public class RegisterCardCommandHandler : IRequestHandler<RegisterCardCommand, R
 
         if (cardProfile == null)
         {
+            _logger.LogWarning(
+                "RegisterCard: no card for AccessCode={AccessCode} SessionId={SessionId}",
+                registerCardRequest.AccessCode, registerCardRequest.SessionId);
+            response.Error = Error.ErrServer;
             return Task.FromResult(response);
         }
 

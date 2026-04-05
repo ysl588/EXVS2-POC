@@ -11,6 +11,7 @@
 
 #include <algorithm>
 #include <chrono>
+#include <cwctype>
 #include <filesystem>
 #include <string>
 #include <string_view>
@@ -41,6 +42,68 @@
 #include "file/RentalModeFileCleaner.h"
 
 using namespace std::chrono_literals;
+
+static HMODULE(WINAPI* orig_LoadLibraryW)(LPCWSTR lpLibFileName) = nullptr;
+static HMODULE(WINAPI* orig_LoadLibraryA)(LPCSTR lpLibFileName) = nullptr;
+static HMODULE(WINAPI* orig_LoadLibraryExW)(LPCWSTR lpLibFileName, HANDLE hFile, DWORD dwFlags) = nullptr;
+static HMODULE(WINAPI* orig_LoadLibraryExA)(LPCSTR lpLibFileName, HANDLE hFile, DWORD dwFlags) = nullptr;
+
+static bool IsTargetHookModule(const std::wstring& modulePath)
+{
+    if (modulePath.empty())
+        return false;
+
+    std::wstring lower = modulePath;
+    std::transform(lower.begin(), lower.end(), lower.begin(), ::towlower);
+    return lower.find(L"\\bngrw.dll") != std::wstring::npos || lower.find(L"\\bngrwnew.dll") != std::wstring::npos
+           || lower.find(L"\\lmgrw.dll") != std::wstring::npos || lower == L"bngrw.dll" || lower == L"bngrwnew.dll"
+           || lower == L"lmgrw.dll";
+}
+
+static void OnModuleLoaded(HMODULE module, GameVersion game_version)
+{
+    if (!module)
+        return;
+
+    wchar_t modulePath[MAX_PATH] = {};
+    if (!GetModuleFileNameW(module, modulePath, MAX_PATH))
+        return;
+
+    if (!IsTargetHookModule(modulePath))
+        return;
+
+    info("Detected module load for hook target: %S", modulePath);
+    NotifyNetworkModuleLoaded(modulePath);
+    InitializeHooks(game_version, module);
+}
+
+static HMODULE WINAPI LoadLibraryWHook(LPCWSTR lpLibFileName)
+{
+    HMODULE module = orig_LoadLibraryW(lpLibFileName);
+    OnModuleLoaded(module, GetGameVersion());
+    return module;
+}
+
+static HMODULE WINAPI LoadLibraryAHook(LPCSTR lpLibFileName)
+{
+    HMODULE module = orig_LoadLibraryA(lpLibFileName);
+    OnModuleLoaded(module, GetGameVersion());
+    return module;
+}
+
+static HMODULE WINAPI LoadLibraryExWHook(LPCWSTR lpLibFileName, HANDLE hFile, DWORD dwFlags)
+{
+    HMODULE module = orig_LoadLibraryExW(lpLibFileName, hFile, dwFlags);
+    OnModuleLoaded(module, GetGameVersion());
+    return module;
+}
+
+static HMODULE WINAPI LoadLibraryExAHook(LPCSTR lpLibFileName, HANDLE hFile, DWORD dwFlags)
+{
+    HMODULE module = orig_LoadLibraryExA(lpLibFileName, hFile, dwFlags);
+    OnModuleLoaded(module, GetGameVersion());
+    return module;
+}
 
 std::filesystem::path GetBasePath()
 {
@@ -111,6 +174,10 @@ BOOL APIENTRY DllMain(HMODULE hModule, DWORD ul_reason_for_call, LPVOID lpReserv
             MH_Initialize();
             InitializeSocketHooks();
             InitializeInputHooks();
+            MH_CreateHookApi(L"kernel32.dll", "LoadLibraryW", LoadLibraryWHook, reinterpret_cast<void**>(&orig_LoadLibraryW));
+            MH_CreateHookApi(L"kernel32.dll", "LoadLibraryA", LoadLibraryAHook, reinterpret_cast<void**>(&orig_LoadLibraryA));
+            MH_CreateHookApi(L"kernel32.dll", "LoadLibraryExW", LoadLibraryExWHook, reinterpret_cast<void**>(&orig_LoadLibraryExW));
+            MH_CreateHookApi(L"kernel32.dll", "LoadLibraryExA", LoadLibraryExAHook, reinterpret_cast<void**>(&orig_LoadLibraryExA));
             
             if (game_version == Overboost_480)
             {
@@ -127,6 +194,9 @@ BOOL APIENTRY DllMain(HMODULE hModule, DWORD ul_reason_for_call, LPVOID lpReserv
             
             InitializeNbamUsbFinderHooks();
             InitializeHooks(game_version);
+            OnModuleLoaded(GetModuleHandleW(L"bngrw.dll"), game_version);
+            OnModuleLoaded(GetModuleHandleW(L"bngrwnew.dll"), game_version);
+            OnModuleLoaded(GetModuleHandleW(L"lmgrw.dll"), game_version);
             InitializeJvs();
             InitDXGIWindowHook();
 

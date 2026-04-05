@@ -36,6 +36,13 @@ public class LoadCardQueryHandler : IRequestHandler<LoadCardQuery, Response>
             Error = Error.Success,
         };
 
+        if (request.load_card == null || string.IsNullOrEmpty(request.load_card.SessionId))
+        {
+            _logger.LogWarning("LoadCard: missing load_card or SessionId (RequestId={RequestId})", request.RequestId);
+            response.Error = Error.ErrRequest;
+            return Task.FromResult(response);
+        }
+
         var sessionId = request.load_card.SessionId;
         
         var cardProfile = _context.CardProfiles
@@ -43,9 +50,12 @@ public class LoadCardQueryHandler : IRequestHandler<LoadCardQuery, Response>
 
         if (cardProfile == null)
         {
+            _logger.LogWarning("LoadCard: no profile for SessionId={SessionId}", sessionId);
             response.Error = Error.ErrServer;
             return Task.FromResult(response);
         }
+
+        _logger.LogInformation("LoadCard: SessionId={SessionId} ChipId={ChipId}", sessionId, cardProfile.ChipId);
         
         var pilotDataGroup = new Response.LoadCard.PilotDataGroup()
         {

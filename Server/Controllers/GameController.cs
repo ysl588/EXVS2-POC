@@ -34,6 +34,7 @@ public class GameController : BaseController<GameController>
             MethodType.MthdCheckResourceData => await mediator.Send(new CheckResourceDataQuery(request)),
             MethodType.MthdLoadGameData => await mediator.Send(new LoadGameDataQuery(request)),
             MethodType.MthdLoadRankMatch => await mediator.Send(new LoadRankMatchQuery(request)),
+            MethodType.MthdLoadClassMatch => await mediator.Send(new LoadClassMatchQuery(request)),
             MethodType.MthdSaveLog => await mediator.Send(new SaveLogCommand(request)),
             MethodType.MthdCheckCommunication => await mediator.Send(new CheckCommunicationQuery(request)),
             MethodType.MthdLoadBlackList => await mediator.Send(new LoadBlackListQuery(request)),

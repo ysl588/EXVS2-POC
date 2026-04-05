@@ -6,6 +6,7 @@
 #include <ws2ipdef.h>
 #include <ws2tcpip.h>
 #include <iphlpapi.h>
+#include <intrin.h>
 
 #pragma comment(lib, "ws2_32.lib")
 #pragma comment(lib, "iphlpapi.lib")
@@ -19,6 +20,50 @@
 
 #include "Configs.h"
 #include "log.h"
+
+static bool g_bngrwLoaded = false;
+static bool g_lmgrwLoaded = false;
+
+static bool IsTargetNetworkModuleName(const std::string& moduleName)
+{
+	return _stricmp(moduleName.c_str(), "bngrw.dll") == 0 || _stricmp(moduleName.c_str(), "bngrwnew.dll") == 0
+	       || _stricmp(moduleName.c_str(), "lmgrw.dll") == 0;
+}
+
+static std::string NormalizeModuleBaseName(const char* pathOrName)
+{
+	if (!pathOrName || pathOrName[0] == '\0')
+		return {};
+
+	std::string name(pathOrName);
+	size_t sep = name.find_last_of("\\/");
+	if (sep != std::string::npos)
+		name = name.substr(sep + 1);
+	return name;
+}
+
+static bool IsCallerTargetNetworkModule()
+{
+	void* caller = _ReturnAddress();
+	HMODULE callerModule = nullptr;
+	if (!GetModuleHandleExA(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
+	                        reinterpret_cast<LPCSTR>(caller), &callerModule))
+	{
+		return false;
+	}
+
+	char modulePath[MAX_PATH] = {};
+	if (!GetModuleFileNameA(callerModule, modulePath, MAX_PATH))
+		return false;
+
+	return IsTargetNetworkModuleName(NormalizeModuleBaseName(modulePath));
+}
+
+static bool ShouldRedirectAuthTraffic()
+{
+	// Redirect only traffic originating from card/auth related modules.
+	return IsCallerTargetNetworkModule() || g_bngrwLoaded || g_lmgrwLoaded;
+}
 
 static struct
 {
@@ -354,6 +399,51 @@ static int bindHook(SOCKET s, const struct sockaddr* name, int namelen)
 	return rc;
 }
 
+static int (WSAAPI* orig_connect)(SOCKET s, const struct sockaddr* name, int namelen);
+static int WSAAPI connectHook(SOCKET s, const struct sockaddr* name, int namelen)
+{
+	if (!name || name->sa_family != AF_INET || !ShouldRedirectAuthTraffic())
+	{
+		return orig_connect(s, name, namelen);
+	}
+
+	const auto* origAddr = reinterpret_cast<const sockaddr_in*>(name);
+	sockaddr_in redirectedAddr = *origAddr;
+	inet_pton(AF_INET, "127.0.0.1", &redirectedAddr.sin_addr);
+
+	int rc = orig_connect(s, reinterpret_cast<const sockaddr*>(&redirectedAddr), sizeof(redirectedAddr));
+	info("connect(%lld): %s -> %s = %d",
+	     s,
+	     SockaddrToString(name, true).value_or("<unknown>").c_str(),
+	     SockaddrToString(reinterpret_cast<const sockaddr*>(&redirectedAddr), true).value_or("<unknown>").c_str(),
+	     rc);
+	return rc;
+}
+
+static int (WSAAPI* orig_WSAConnect)(SOCKET s, const struct sockaddr* name, int namelen, LPWSABUF lpCallerData,
+                                     LPWSABUF lpCalleeData, LPQOS lpSQOS, LPQOS lpGQOS);
+static int WSAAPI WSAConnectHook(SOCKET s, const struct sockaddr* name, int namelen, LPWSABUF lpCallerData,
+                                 LPWSABUF lpCalleeData, LPQOS lpSQOS, LPQOS lpGQOS)
+{
+	if (!name || name->sa_family != AF_INET || !ShouldRedirectAuthTraffic())
+	{
+		return orig_WSAConnect(s, name, namelen, lpCallerData, lpCalleeData, lpSQOS, lpGQOS);
+	}
+
+	const auto* origAddr = reinterpret_cast<const sockaddr_in*>(name);
+	sockaddr_in redirectedAddr = *origAddr;
+	inet_pton(AF_INET, "127.0.0.1", &redirectedAddr.sin_addr);
+
+	int rc = orig_WSAConnect(s, reinterpret_cast<const sockaddr*>(&redirectedAddr), sizeof(redirectedAddr), lpCallerData,
+	                         lpCalleeData, lpSQOS, lpGQOS);
+	info("WSAConnect(%lld): %s -> %s = %d",
+	     s,
+	     SockaddrToString(name, true).value_or("<unknown>").c_str(),
+	     SockaddrToString(reinterpret_cast<const sockaddr*>(&redirectedAddr), true).value_or("<unknown>").c_str(),
+	     rc);
+	return rc;
+}
+
 struct BumpAllocator
 {
 	BumpAllocator(void* p, size_t length) : base(static_cast<char*>(p)), size(length)
@@ -505,6 +595,8 @@ void InitializeSocketHooks()
 {
 	FindInterface();
 	MH_CreateHookApi(L"WS2_32.dll", "WSASocketW", WSASocketWHook, reinterpret_cast<void**>(&orig_WSASocketW));
+	MH_CreateHookApi(L"WS2_32.dll", "connect", connectHook, reinterpret_cast<void**>(&orig_connect));
+	MH_CreateHookApi(L"WS2_32.dll", "WSAConnect", WSAConnectHook, reinterpret_cast<void**>(&orig_WSAConnect));
 	
 	if(!globalConfig.DisableSocketHook)
 	{
@@ -514,4 +606,26 @@ void InitializeSocketHooks()
 	
 	MH_CreateHookApi(L"IPHLPAPI.dll", "GetAdaptersInfo", GetAdaptersInfoHook, reinterpret_cast<void**>(&orig_GetAdaptersInfo));
 	MH_CreateHookApi(L"IPHLPAPI.dll", "GetAdaptersAddresses", GetAdaptersAddressesHook, reinterpret_cast<void**>(&orig_GetAdaptersAddresses));
+}
+
+void NotifyNetworkModuleLoaded(const wchar_t* modulePath)
+{
+	if (!modulePath)
+		return;
+
+	char modulePathA[MAX_PATH] = {};
+	size_t converted = 0;
+	wcstombs_s(&converted, modulePathA, sizeof(modulePathA), modulePath, _TRUNCATE);
+	const std::string moduleName = NormalizeModuleBaseName(modulePathA);
+
+	if (_stricmp(moduleName.c_str(), "bngrw.dll") == 0 || _stricmp(moduleName.c_str(), "bngrwnew.dll") == 0)
+	{
+		g_bngrwLoaded = true;
+		info("Detected network module load: %s", moduleName.c_str());
+	}
+	else if (_stricmp(moduleName.c_str(), "lmgrw.dll") == 0)
+	{
+		g_lmgrwLoaded = true;
+		info("Detected network module load: %s", moduleName.c_str());
+	}
 }

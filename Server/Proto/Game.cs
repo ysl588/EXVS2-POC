@@ -459,6 +459,9 @@ namespace nue.protocol.exvs
         [global::ProtoBuf.ProtoMember(1005)]
         public LoadRankMatch load_rank_match { get; set; }
 
+        [global::ProtoBuf.ProtoMember(1006)]
+        public LoadClassMatch load_class_match { get; set; }
+
         [global::ProtoBuf.ProtoMember(1100)]
         public PreLoadCard pre_load_card { get; set; }
 
@@ -1186,6 +1189,18 @@ namespace nue.protocol.exvs
 
         [global::ProtoBuf.ProtoContract()]
         public partial class LoadRankMatch : global::ProtoBuf.IExtensible
+        {
+            private global::ProtoBuf.IExtension __pbn__extensionData;
+            global::ProtoBuf.IExtension global::ProtoBuf.IExtensible.GetExtensionObject(bool createIfMissing)
+                => global::ProtoBuf.Extensible.GetExtensionObject(ref __pbn__extensionData, createIfMissing);
+
+            [global::ProtoBuf.ProtoMember(1, Name = @"disk_ver", IsRequired = true)]
+            public string DiskVer { get; set; }
+
+        }
+
+        [global::ProtoBuf.ProtoContract()]
+        public partial class LoadClassMatch : global::ProtoBuf.IExtensible
         {
             private global::ProtoBuf.IExtension __pbn__extensionData;
             global::ProtoBuf.IExtension global::ProtoBuf.IExtensible.GetExtensionObject(bool createIfMissing)
@@ -3508,6 +3523,9 @@ namespace nue.protocol.exvs
         [global::ProtoBuf.ProtoMember(1005)]
         public LoadRankMatch load_rank_match { get; set; }
 
+        [global::ProtoBuf.ProtoMember(1006)]
+        public LoadClassMatch load_class_match { get; set; }
+
         [global::ProtoBuf.ProtoMember(1100)]
         public PreLoadCard pre_load_card { get; set; }
 
@@ -4371,6 +4389,207 @@ namespace nue.protocol.exvs
                     public bool MakeRoomFlag { get; set; }
 
                 }
+
+            }
+
+        }
+
+        [global::ProtoBuf.ProtoContract()]
+        public partial class LoadClassMatch : global::ProtoBuf.IExtensible
+        {
+            private global::ProtoBuf.IExtension __pbn__extensionData;
+            global::ProtoBuf.IExtension global::ProtoBuf.IExtensible.GetExtensionObject(bool createIfMissing)
+                => global::ProtoBuf.Extensible.GetExtensionObject(ref __pbn__extensionData, createIfMissing);
+
+            [global::ProtoBuf.ProtoMember(1, Name = @"constant_rate", IsRequired = true)]
+            public uint ConstantRate { get; set; }
+
+            [global::ProtoBuf.ProtoMember(2, Name = @"win_score_coefficient", IsRequired = true)]
+            public uint WinScoreCoefficient { get; set; }
+
+            [global::ProtoBuf.ProtoMember(3, Name = @"class_base_win_point", IsRequired = true)]
+            public uint ClassBaseWinPoint { get; set; }
+
+            [global::ProtoBuf.ProtoMember(4, Name = @"class_base_lose_point", IsRequired = true)]
+            public uint ClassBaseLosePoint { get; set; }
+
+            [global::ProtoBuf.ProtoMember(5, Name = @"class_win_result_bonus", IsRequired = true)]
+            public uint ClassWinResultBonus { get; set; }
+
+            [global::ProtoBuf.ProtoMember(6, Name = @"class_lose_result_bonus", IsRequired = true)]
+            public uint ClassLoseResultBonus { get; set; }
+
+            [global::ProtoBuf.ProtoMember(7, Name = @"class_win_bonus", IsRequired = true)]
+            public uint ClassWinBonus { get; set; }
+
+            [global::ProtoBuf.ProtoMember(8, Name = @"rate_thresholds_1")]
+            public global::System.Collections.Generic.List<ClassMatchRateThreshold> RateThresholds1s { get; } = new global::System.Collections.Generic.List<ClassMatchRateThreshold>();
+
+            [global::ProtoBuf.ProtoMember(9, Name = @"rate_thresholds_2")]
+            public global::System.Collections.Generic.List<ClassMatchRateThreshold> RateThresholds2s { get; } = new global::System.Collections.Generic.List<ClassMatchRateThreshold>();
+
+            [global::ProtoBuf.ProtoMember(10, Name = @"rate_thresholds_3")]
+            public global::System.Collections.Generic.List<ClassMatchRateThreshold> RateThresholds3s { get; } = new global::System.Collections.Generic.List<ClassMatchRateThreshold>();
+
+            [global::ProtoBuf.ProtoMember(11, Name = @"rate_thresholds_4")]
+            public global::System.Collections.Generic.List<ClassMatchRateThreshold> RateThresholds4s { get; } = new global::System.Collections.Generic.List<ClassMatchRateThreshold>();
+
+            [global::ProtoBuf.ProtoMember(12, Name = @"search_ratio_1", IsRequired = true)]
+            public uint SearchRatio1 { get; set; }
+
+            [global::ProtoBuf.ProtoMember(13, Name = @"search_ratio_2", IsRequired = true)]
+            public uint SearchRatio2 { get; set; }
+
+            [global::ProtoBuf.ProtoMember(14, Name = @"search_ratio_3", IsRequired = true)]
+            public uint SearchRatio3 { get; set; }
+
+            [global::ProtoBuf.ProtoMember(15, Name = @"class_matching_time_schedule")]
+            public global::System.Collections.Generic.List<ClassMatchingTimeSchedule> ClassMatchingTimeSchedules { get; } = new global::System.Collections.Generic.List<ClassMatchingTimeSchedule>();
+
+            [global::ProtoBuf.ProtoMember(16, Name = @"class_matching_pattern_table")]
+            public global::System.Collections.Generic.List<ClassMatchingPatternTable> ClassMatchingPatternTables { get; } = new global::System.Collections.Generic.List<ClassMatchingPatternTable>();
+
+            [global::ProtoBuf.ProtoMember(17, Name = @"class_matching_request_table")]
+            public global::System.Collections.Generic.List<ClassMatchingRequest> ClassMatchingRequestTables { get; } = new global::System.Collections.Generic.List<ClassMatchingRequest>();
+
+            [global::ProtoBuf.ProtoMember(18, Name = @"next_class_update_date", IsRequired = true)]
+            public string NextClassUpdateDate { get; set; }
+
+            [global::ProtoBuf.ProtoMember(19, Name = @"class_change_percentage")]
+            public global::System.Collections.Generic.List<ClassChangePercentage> ClassChangePercentages { get; } = new global::System.Collections.Generic.List<ClassChangePercentage>();
+
+            [global::ProtoBuf.ProtoMember(20, Name = @"over_start_date", IsRequired = true)]
+            public ulong OverStartDate { get; set; }
+
+            [global::ProtoBuf.ProtoContract()]
+            public partial class ClassMatchRateThreshold : global::ProtoBuf.IExtensible
+            {
+                private global::ProtoBuf.IExtension __pbn__extensionData;
+                global::ProtoBuf.IExtension global::ProtoBuf.IExtensible.GetExtensionObject(bool createIfMissing)
+                    => global::ProtoBuf.Extensible.GetExtensionObject(ref __pbn__extensionData, createIfMissing);
+
+                [global::ProtoBuf.ProtoMember(1, Name = @"team_type", IsRequired = true)]
+                public uint TeamType { get; set; }
+
+                [global::ProtoBuf.ProtoMember(2, Name = @"class_id", IsRequired = true)]
+                public uint ClassId { get; set; }
+
+                [global::ProtoBuf.ProtoMember(3, Name = @"rate_position")]
+                public global::System.Collections.Generic.List<RatePosition> RatePositions { get; } = new global::System.Collections.Generic.List<RatePosition>();
+
+                [global::ProtoBuf.ProtoContract()]
+                public partial class RatePosition : global::ProtoBuf.IExtensible
+                {
+                    private global::ProtoBuf.IExtension __pbn__extensionData;
+                    global::ProtoBuf.IExtension global::ProtoBuf.IExtensible.GetExtensionObject(bool createIfMissing)
+                        => global::ProtoBuf.Extensible.GetExtensionObject(ref __pbn__extensionData, createIfMissing);
+
+                    [global::ProtoBuf.ProtoMember(1, Name = @"percentage", IsRequired = true)]
+                    public uint Percentage { get; set; }
+
+                    [global::ProtoBuf.ProtoMember(2, Name = @"rate", IsRequired = true)]
+                    public uint Rate { get; set; }
+
+                }
+
+            }
+
+            [global::ProtoBuf.ProtoContract()]
+            public partial class ClassMatchingTimeSchedule : global::ProtoBuf.IExtensible
+            {
+                private global::ProtoBuf.IExtension __pbn__extensionData;
+                global::ProtoBuf.IExtension global::ProtoBuf.IExtensible.GetExtensionObject(bool createIfMissing)
+                    => global::ProtoBuf.Extensible.GetExtensionObject(ref __pbn__extensionData, createIfMissing);
+
+                [global::ProtoBuf.ProtoMember(1, Name = @"start_at", IsRequired = true)]
+                public ulong StartAt { get; set; }
+
+                [global::ProtoBuf.ProtoMember(2, Name = @"end_at", IsRequired = true)]
+                public ulong EndAt { get; set; }
+
+                [global::ProtoBuf.ProtoMember(3, Name = @"pattern_id", IsRequired = true)]
+                public uint PatternId { get; set; }
+
+            }
+
+            [global::ProtoBuf.ProtoContract()]
+            public partial class ClassMatchingPatternTable : global::ProtoBuf.IExtensible
+            {
+                private global::ProtoBuf.IExtension __pbn__extensionData;
+                global::ProtoBuf.IExtension global::ProtoBuf.IExtensible.GetExtensionObject(bool createIfMissing)
+                    => global::ProtoBuf.Extensible.GetExtensionObject(ref __pbn__extensionData, createIfMissing);
+
+                [global::ProtoBuf.ProtoMember(1, Name = @"pattern_id", IsRequired = true)]
+                public uint PatternId { get; set; }
+
+                [global::ProtoBuf.ProtoMember(2, Name = @"class_matching_solo")]
+                public global::System.Collections.Generic.List<ClassMatchingPattern> ClassMatchingSoloes { get; } = new global::System.Collections.Generic.List<ClassMatchingPattern>();
+
+                [global::ProtoBuf.ProtoMember(3, Name = @"class_matching_team")]
+                public global::System.Collections.Generic.List<ClassMatchingPattern> ClassMatchingTeams { get; } = new global::System.Collections.Generic.List<ClassMatchingPattern>();
+
+                [global::ProtoBuf.ProtoContract()]
+                public partial class ClassMatchingPattern : global::ProtoBuf.IExtensible
+                {
+                    private global::ProtoBuf.IExtension __pbn__extensionData;
+                    global::ProtoBuf.IExtension global::ProtoBuf.IExtensible.GetExtensionObject(bool createIfMissing)
+                        => global::ProtoBuf.Extensible.GetExtensionObject(ref __pbn__extensionData, createIfMissing);
+
+                    [global::ProtoBuf.ProtoMember(1, Name = @"class_id", IsRequired = true)]
+                    public uint ClassId { get; set; }
+
+                    [global::ProtoBuf.ProtoMember(2, Name = @"level_id", IsRequired = true)]
+                    public uint LevelId { get; set; }
+
+                    [global::ProtoBuf.ProtoMember(3, Name = @"percentage_start", IsRequired = true)]
+                    public uint PercentageStart { get; set; }
+
+                    [global::ProtoBuf.ProtoMember(4, Name = @"percentage_end", IsRequired = true)]
+                    public uint PercentageEnd { get; set; }
+
+                }
+
+            }
+
+            [global::ProtoBuf.ProtoContract()]
+            public partial class ClassMatchingRequest : global::ProtoBuf.IExtensible
+            {
+                private global::ProtoBuf.IExtension __pbn__extensionData;
+                global::ProtoBuf.IExtension global::ProtoBuf.IExtensible.GetExtensionObject(bool createIfMissing)
+                    => global::ProtoBuf.Extensible.GetExtensionObject(ref __pbn__extensionData, createIfMissing);
+
+                [global::ProtoBuf.ProtoMember(1, Name = @"room_search_id", IsRequired = true)]
+                public uint RoomSearchId { get; set; }
+
+                [global::ProtoBuf.ProtoMember(2, Name = @"matching_try_num", IsRequired = true)]
+                public uint MatchingTryNum { get; set; }
+
+                [global::ProtoBuf.ProtoMember(3, Name = @"seq_num", IsRequired = true)]
+                public uint SeqNum { get; set; }
+
+                [global::ProtoBuf.ProtoMember(4, Name = @"make_room_flag", IsRequired = true)]
+                public bool MakeRoomFlag { get; set; }
+
+            }
+
+            [global::ProtoBuf.ProtoContract()]
+            public partial class ClassChangePercentage : global::ProtoBuf.IExtensible
+            {
+                private global::ProtoBuf.IExtension __pbn__extensionData;
+                global::ProtoBuf.IExtension global::ProtoBuf.IExtensible.GetExtensionObject(bool createIfMissing)
+                    => global::ProtoBuf.Extensible.GetExtensionObject(ref __pbn__extensionData, createIfMissing);
+
+                [global::ProtoBuf.ProtoMember(1, Name = @"team_type", IsRequired = true)]
+                public uint TeamType { get; set; }
+
+                [global::ProtoBuf.ProtoMember(2, Name = @"class_id", IsRequired = true)]
+                public uint ClassId { get; set; }
+
+                [global::ProtoBuf.ProtoMember(3, Name = @"promote_percentage", IsRequired = true)]
+                public uint PromotePercentage { get; set; }
+
+                [global::ProtoBuf.ProtoMember(4, Name = @"relagate_percentage", IsRequired = true)]
+                public uint RelagatePercentage { get; set; }
 
             }
 
@@ -7801,6 +8020,8 @@ namespace nue.protocol.exvs
         MthdLoadGameData = 4,
         [global::ProtoBuf.ProtoEnum(Name = @"MTHD_LOAD_RANK_MATCH")]
         MthdLoadRankMatch = 5,
+        [global::ProtoBuf.ProtoEnum(Name = @"MTHD_LOAD_CLASS_MATCH")]
+        MthdLoadClassMatch = 6,
         [global::ProtoBuf.ProtoEnum(Name = @"MTHD_PRE_LOAD_CARD")]
         MthdPreLoadCard = 100,
         [global::ProtoBuf.ProtoEnum(Name = @"MTHD_LOAD_CARD")]

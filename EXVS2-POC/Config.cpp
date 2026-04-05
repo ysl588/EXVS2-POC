@@ -179,8 +179,18 @@ static void ReadStartupConfig(StartupConfig* config, INIReader& reader)
     config->SubnetMask = reader.GetOptional("config", "SubnetMask");
     config->PrimaryDNS = reader.GetOptional("config", "DNS");
 
-    config->AuthServerIp = reader.Get("config", "AuthIP", "127.0.0.1");
-    config->ServerAddress = reader.Get("config", "Server", "127.0.0.1");
+    // Support legacy [config] keys and optional [network] section.
+    config->AuthServerIp = reader.Get("config", "AuthIP", "");
+    if (config->AuthServerIp.empty())
+    {
+        config->AuthServerIp = reader.Get("network", "AuthIP", "127.0.0.1");
+    }
+
+    config->ServerAddress = reader.Get("config", "Server", "");
+    if (config->ServerAddress.empty())
+    {
+        config->ServerAddress = reader.Get("network", "Server", "127.0.0.1");
+    }
     config->RegionCode = reader.Get("config", "Region", "1");
     config->ShopName = reader.Get("config", "ShopName", "NEXTREME");
     config->ShopNickname = reader.Get("config", "ShopNickname", "NEXTREME");

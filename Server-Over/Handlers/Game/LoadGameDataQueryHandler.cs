@@ -32,7 +32,8 @@ public class LoadGameDataQueryHandler : IRequestHandler<LoadGameDataQuery, Respo
             WinResultTopBonus = 20,
             LoseResultTopBonus = 20,
             ObPassBonusGp = 100,
-            LoadGameDataVer = 8,
+            // Overboost used 8; Infinity Boost / 4.90+ expects a higher schema revision.
+            LoadGameDataVer = 9,
         };
         
         var loadGameDataCommands = new List<ILoadGameDataCommand>{

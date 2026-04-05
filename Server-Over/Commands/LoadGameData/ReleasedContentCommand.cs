@@ -14,7 +14,8 @@ public class ReleasedContentCommand : ILoadGameDataCommand
     
     public void Fill(Response.LoadGameData loadGameData)
     {
-        var releasedMobileSuits = Enumerable.Range(1, 400).Select(i => (uint)i).ToArray();
+        // Infinity Boost adds suits beyond the original 400-ID cap; include headroom for client-side checks.
+        var releasedMobileSuits = Enumerable.Range(1, 500).Select(i => (uint)i).ToArray();
         var releasedNavis = Enumerable.Range(1, 51).Select(i => (uint)i).ToArray();
         var newMobileSuits = _config.GameConfigurations.NewMobileSuits ?? new[] { 135u, 323u, 326u };
         var updatedMobileSuits = _config.GameConfigurations.UpdatedMobileSuits ?? [
